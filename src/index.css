@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+@layer base {
+  :root {
+    --font-display: 'Outfit', sans-serif;
+    --font-sans: 'Plus Jakarta Sans', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: #F8FAFC;
+    color: #0F172A;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+  }
+
+  .font-mono {
+    font-family: var(--font-mono);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.cta-gradient {
+  background: linear-gradient(135deg, #1E3A8A 0%, #2563EB 50%, #0EA5E9 100%);
+}
+
+.cta-gradient:hover {
+  background: linear-gradient(135deg, #172554 0%, #1D4ED8 50%, #0284C7 100%);
+}
+
+.hero-gradient {
+  background: linear-gradient(135deg, #0F172A 0%, #1E3A8A 48%, #0284C7 100%);
+}
+
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  .printable-document,
+  .printable-document * {
+    visibility: visible;
+  }
+  .printable-document {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    background: #ffffff;
+    color: #0f172a;
+    padding: 24px;
+  }
+  .no-print {
+    display: none !important;
+  }
+}

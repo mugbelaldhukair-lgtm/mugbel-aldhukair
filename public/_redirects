@@ -1,0 +1,2 @@
+/api/cloudinary/destroy /.netlify/functions/cloudinary-destroy 200
+/* /index.html 200

@@ -1,0 +1,598 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "Building material, marble slab, granite countertop, porcelain tile, sanitaryware, or construction accessory sold in Bahrain.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sku": {
+          "type": "string",
+          "minLength": 0,
+          "maxLength": 40
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 140
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "Natural Marble & Slabs",
+            "Granite Countertops & Tiles",
+            "Porcelain & Ceramic Tiles",
+            "Cement, Blocks & Aggregates",
+            "Sanitaryware & Bathroom Accessories",
+            "Plumbing, Electrical & Hardware Tools",
+            "Adhesives, Grouts & Waterproofing"
+          ]
+        },
+        "subCategory": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "priceBHD": {
+          "type": "number"
+        },
+        "unitType": {
+          "type": "string",
+          "enum": ["sqm", "piece", "bag", "ton"]
+        },
+        "stockQuantity": {
+          "type": "number"
+        },
+        "stockStatus": {
+          "type": "string",
+          "enum": ["In Stock in Bahrain", "Low Stock", "Pre-order"]
+        },
+        "specifications": {
+          "type": "object"
+        },
+        "merchandising": {
+          "type": "object"
+        },
+        "images": {
+          "type": "array"
+        },
+        "relatedProductIds": {
+          "type": "array"
+        },
+        "isFeatured": {
+          "type": "boolean"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "sku",
+        "name",
+        "slug",
+        "category",
+        "description",
+        "priceBHD",
+        "unitType",
+        "stockQuantity",
+        "stockStatus",
+        "specifications",
+        "images",
+        "isFeatured",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Customer or contractor profile with saved Bahrain delivery addresses and wishlist.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "role": {
+          "type": "string",
+          "enum": ["customer", "admin"]
+        },
+        "savedAddresses": {
+          "type": "array"
+        },
+        "wishlistIds": {
+          "type": "array"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "uid",
+        "name",
+        "email",
+        "role",
+        "savedAddresses",
+        "wishlistIds",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Registry of administrator UIDs authorized for catalog, order, and storefront management.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 160
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer or contractor purchase order with Bahrain delivery addressing, 10% VAT, and payment tracking.",
+      "type": "object",
+      "properties": {
+        "orderId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phoneBahrain": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "deliveryMethod": {
+          "type": "string",
+          "enum": ["Crane / Flatbed Truck Delivery", "Showroom / Warehouse Pickup"]
+        },
+        "address": {
+          "type": "object"
+        },
+        "items": {
+          "type": "array"
+        },
+        "subTotalBHD": {
+          "type": "number"
+        },
+        "vatBHD": {
+          "type": "number"
+        },
+        "deliveryFeeBHD": {
+          "type": "number"
+        },
+        "discountBHD": {
+          "type": "number"
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "totalBHD": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["BenefitPay", "Credit / Debit Card", "Cash on Delivery", "WhatsApp Order Confirmation"]
+        },
+        "paymentReference": {
+          "type": "string",
+          "maxLength": 300
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending Verification", "Awaiting COD", "Paid", "Refunded"]
+        },
+        "orderStatus": {
+          "type": "string",
+          "enum": ["Pending", "Confirmed", "Dispatched via Truck", "Delivered", "Cancelled"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderId",
+        "userId",
+        "customerName",
+        "phoneBahrain",
+        "deliveryMethod",
+        "address",
+        "items",
+        "subTotalBHD",
+        "vatBHD",
+        "deliveryFeeBHD",
+        "totalBHD",
+        "paymentMethod",
+        "paymentStatus",
+        "orderStatus",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "BulkQuote": {
+      "title": "BulkQuote",
+      "description": "B2B contractor Bill of Quantities (BOQ) and bulk pricing request for projects in Bahrain.",
+      "type": "object",
+      "properties": {
+        "quoteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "companyName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 140
+        },
+        "contactPerson": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 120
+        },
+        "phoneBahrain": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 30
+        },
+        "projectLocation": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 160
+        },
+        "materialDetails": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 3000
+        },
+        "boqSummary": {
+          "type": "string",
+          "maxLength": 1500
+        },
+        "boqFileName": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "boqFileType": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "boqFileSize": {
+          "type": "number"
+        },
+        "boqFileUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "hasBoqAttachment": {
+          "type": "boolean"
+        },
+        "quotedPriceBHD": {
+          "type": "number"
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["Pending Review", "Quoted", "Approved", "Rejected"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "quoteId",
+        "userId",
+        "companyName",
+        "contactPerson",
+        "phoneBahrain",
+        "projectLocation",
+        "materialDetails",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "ProductReview": {
+      "title": "ProductReview",
+      "description": "Verified customer or contractor material quality review.",
+      "type": "object",
+      "properties": {
+        "reviewId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "authorName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 100
+        },
+        "rating": {
+          "type": "number"
+        },
+        "comment": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 1000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "reviewId",
+        "productId",
+        "userId",
+        "authorName",
+        "rating",
+        "comment",
+        "createdAt"
+      ]
+    },
+    "StorefrontConfig": {
+      "title": "StorefrontConfig",
+      "description": "Storefront branding, homepage hero banner, Cloudinary configuration, and promo code settings.",
+      "type": "object",
+      "properties": {
+        "storeName": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 80
+        },
+        "logoUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "heroHeadline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 140
+        },
+        "heroSubheadline": {
+          "type": "string",
+          "minLength": 5,
+          "maxLength": 320
+        },
+        "heroImageUrl": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "promoBannerText": {
+          "type": "string",
+          "maxLength": 140
+        },
+        "promoCode": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "promoDiscountPercent": {
+          "type": "number"
+        },
+        "whatsappNumber": {
+          "type": "string",
+          "maxLength": 30
+        },
+        "cloudinaryCloudName": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "cloudinaryUploadPreset": {
+          "type": "string",
+          "maxLength": 100
+        },
+        "layoutControls": {
+          "type": "object",
+          "description": "Admin-controlled visibility flags for storefront layout sections, navigation items, grid columns, prices, cart/checkout, and maintenance lock."
+        },
+        "paymentControls": {
+          "type": "object",
+          "description": "Admin-controlled toggles and configuration for payment methods, BenefitPay details, delivery options, VAT %, and delivery fees."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "storeName",
+        "heroHeadline",
+        "heroSubheadline",
+        "promoCode",
+        "promoDiscountPercent",
+        "updatedAt"
+      ]
+    },
+    "AdminProductMeta": {
+      "title": "AdminProductMeta",
+      "description": "Private admin-only custom product search identifier (letters, numbers, arbitrary length). Never exposed to non-admin users.",
+      "type": "object",
+      "properties": {
+        "productId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "adminCustomId": {
+          "type": "string",
+          "maxLength": 10000
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["productId", "adminCustomId", "updatedAt"]
+    },
+    "BoqAttachment": {
+      "title": "BoqAttachment",
+      "description": "Contractor-uploaded BOQ file (Excel, CSV, PDF, TXT, or Image) stored for Admin preview and download.",
+      "type": "object",
+      "properties": {
+        "quoteId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fileName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 200
+        },
+        "fileType": {
+          "type": "string",
+          "maxLength": 150
+        },
+        "fileSize": {
+          "type": "number"
+        },
+        "dataUrl": {
+          "type": "string",
+          "maxLength": 920000
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["quoteId", "fileName", "fileType", "fileSize", "dataUrl", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Catalog of building materials, natural marble, granite, porcelain tiles, sanitaryware, and construction supplies."
+    },
+    "/adminProductMeta/{productId}": {
+      "schema": { "$ref": "#/entities/AdminProductMeta" },
+      "description": "Strictly admin-only private product custom IDs for internal inventory lookup."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Customer and contractor profiles, Bahrain delivery addresses, and wishlists."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Administrator role registry for catalog, order, and quote operations."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer and B2B orders with Bahrain addressing, 10% VAT, and delivery status."
+    },
+    "/quotes/{quoteId}": {
+      "schema": { "$ref": "#/entities/BulkQuote" },
+      "description": "Contractor bulk pricing and BOQ requests."
+    },
+    "/quotes/{quoteId}/attachments/{attachmentId}": {
+      "schema": { "$ref": "#/entities/BoqAttachment" },
+      "description": "Uploaded BOQ files attached to B2B contractor quotes."
+    },
+    "/reviews/{reviewId}": {
+      "schema": { "$ref": "#/entities/ProductReview" },
+      "description": "Customer and contractor product reviews."
+    },
+    "/storefrontConfig/{configId}": {
+      "schema": { "$ref": "#/entities/StorefrontConfig" },
+      "description": "Homepage hero banner, branding, Cloudinary preset, and promo code configuration."
+    }
+  }
+}
