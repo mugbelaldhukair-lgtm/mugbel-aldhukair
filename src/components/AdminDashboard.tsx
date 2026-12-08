@@ -80,6 +80,7 @@ import {
   updateOrderStatusAdmin,
   updateQuoteAdmin,
 } from '../services/firestoreService';
+import { AdminBarcode } from './AdminBarcode';
 import { BoqFilePreviewModal, triggerBoqDownload } from './BoqFilePreviewModal';
 import { CloudinaryUploader } from './CloudinaryUploader';
 import { LogoCropModal } from './LogoCropModal';
@@ -1068,6 +1069,7 @@ export function AdminDashboard({
               <AdminOrderRow
                 key={order.orderId}
                 order={order}
+                adminProductIds={adminProductIds}
                 onSave={handleOrderUpdate}
               />
             ))
@@ -1942,8 +1944,15 @@ export function AdminDashboard({
                     className="w-full px-3 py-2 rounded-lg border border-slate-700 bg-slate-800 text-white placeholder:text-slate-400 font-mono text-xs focus:outline-none focus:border-amber-400"
                   />
                   <p className="text-[11px] text-slate-300">
-                    Stored in an admin-only collection. Customers and public visitors can never see this ID or search by it.
+                    Stored in an admin-only collection. Customers and public visitors can never see this ID or search by it. When customers order this product, an internal barcode is automatically generated from this code for Admin only.
                   </p>
+                  {editingAdminCustomId.trim() && (
+                    <AdminBarcode
+                      code={editingAdminCustomId}
+                      productName={editingProduct.name || 'Material'}
+                      compact
+                    />
+                  )}
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
@@ -2502,9 +2511,11 @@ export function AdminDashboard({
 
 function AdminOrderRow({
   order,
+  adminProductIds,
   onSave,
 }: {
   order: Order;
+  adminProductIds: Record<string, string>;
   onSave: (
     orderId: string,
     orderStatus: OrderStatus,
@@ -2670,51 +2681,85 @@ function AdminOrderRow({
 
         {/* What Was Ordered (Itemized Products) */}
         <div className="lg:col-span-7 rounded-xl bg-white border border-slate-200 p-4 space-y-2.5">
-          <div className="flex items-center justify-between gap-2 border-b border-slate-100 pb-2">
-            <p className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
-              <Package className="w-3.5 h-3.5 text-[#1D4ED8]" />
-              <span>
-                Ordered Materials ({order.items.length} item{order.items.length === 1 ? '' : 's'})
-              </span>
-            </p>
+          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-100 pb-2">
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
+                <Package className="w-3.5 h-3.5 text-[#1D4ED8]" />
+                <span>
+                  Ordered Materials ({order.items.length} item{order.items.length === 1 ? '' : 's'})
+                </span>
+              </p>
+              {(() => {
+                const barcodeCount = order.items.filter(
+                  (it) => Boolean(adminProductIds[it.productId]?.trim())
+                ).length;
+                return barcodeCount > 0 ? (
+                  <span className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-amber-100 border border-amber-200 text-[10px] font-semibold text-amber-900">
+                    <Lock className="w-2.5 h-2.5" />
+                    <span>
+                      {barcodeCount} Private Barcode{barcodeCount === 1 ? '' : 's'}
+                    </span>
+                  </span>
+                ) : null;
+              })()}
+            </div>
             <span className="font-mono text-[11px] text-slate-500 tabular-nums">
               Subtotal {formatBHD(order.subTotalBHD)} + VAT {formatBHD(order.vatBHD)}
             </span>
           </div>
 
-          <div className="divide-y divide-slate-100 max-h-60 overflow-y-auto pr-1">
-            {order.items.map((item, idx) => (
-              <div
-                key={`${item.productId}_${idx}`}
-                className="py-2 flex items-center justify-between gap-3 text-xs"
-              >
-                <div className="flex items-center gap-2.5 min-w-0">
-                  <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
-                    <MaterialImage
-                      src={item.image}
-                      alt={item.name}
-                      className="w-full h-full object-cover"
-                      widthHint={120}
+          <div className="divide-y divide-slate-100 max-h-[460px] overflow-y-auto pr-1">
+            {order.items.map((item, idx) => {
+              const privateAdminId = adminProductIds[item.productId]?.trim() || '';
+              return (
+                <div
+                  key={`${item.productId}_${idx}`}
+                  className="py-2.5 space-y-1.5 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="w-10 h-10 rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shrink-0">
+                        <MaterialImage
+                          src={item.image}
+                          alt={item.name}
+                          className="w-full h-full object-cover"
+                          widthHint={120}
+                        />
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold text-[#0F172A] truncate">{item.name}</p>
+                        <p className="font-mono text-[11px] text-slate-500 tabular-nums">
+                          {item.sku ? `SKU: ${item.sku} · ` : ''}
+                          {item.quantity} {UNIT_LABELS[item.unitType]} ×{' '}
+                          {formatBHD(item.unitPriceBHD)}
+                        </p>
+                        {item.areaNote && (
+                          <p className="text-[11px] text-[#1D4ED8] font-medium truncate">
+                            Calc: {item.areaNote}
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                    <span className="font-mono font-bold text-[#0F172A] tabular-nums shrink-0">
+                      {formatBHD(item.lineTotalBHD)}
+                    </span>
+                  </div>
+
+                  {privateAdminId ? (
+                    <AdminBarcode
+                      code={privateAdminId}
+                      productName={item.name}
+                      orderId={order.orderId}
                     />
-                  </div>
-                  <div className="min-w-0">
-                    <p className="font-semibold text-[#0F172A] truncate">{item.name}</p>
-                    <p className="font-mono text-[11px] text-slate-500 tabular-nums">
-                      SKU: {item.sku} · {item.quantity} {UNIT_LABELS[item.unitType]} ×{' '}
-                      {formatBHD(item.unitPriceBHD)}
+                  ) : (
+                    <p className="inline-flex items-center gap-1 text-[11px] text-slate-400 italic">
+                      <Lock className="w-3 h-3" />
+                      <span>No Admin Private Custom ID set on this product (edit product to generate barcode).</span>
                     </p>
-                    {item.areaNote && (
-                      <p className="text-[11px] text-[#1D4ED8] font-medium truncate">
-                        Calc: {item.areaNote}
-                      </p>
-                    )}
-                  </div>
+                  )}
                 </div>
-                <span className="font-mono font-bold text-[#0F172A] tabular-nums shrink-0">
-                  {formatBHD(item.lineTotalBHD)}
-                </span>
-              </div>
-            ))}
+              );
+            })}
           </div>
 
           <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#475569]">

@@ -344,6 +344,26 @@ export default function App() {
     showToast(`Added ${quantity} ${UNIT_LABELS[product.unitType]} of ${product.name}`);
   };
 
+  const handleBuyNow = (product: Product, quantity = 1, areaNote?: string) => {
+    setCartItems((prev) => {
+      const existing = prev.find((item) => item.product.id === product.id);
+      if (existing) {
+        return prev.map((item) =>
+          item.product.id === product.id
+            ? {
+                ...item,
+                quantity: Number(Math.max(item.quantity, quantity).toFixed(2)),
+                areaNote: areaNote || item.areaNote,
+              }
+            : item
+        );
+      }
+      return [...prev, { product, quantity, areaNote }];
+    });
+    setCartOpen(false);
+    setCheckoutOpen(true);
+  };
+
   const handleUpdateCartQty = (productId: string, quantity: number) => {
     setCartItems((prev) =>
       prev.map((item) =>
@@ -675,12 +695,10 @@ export default function App() {
               <ProductDetailView
                 product={selectedProduct}
                 allProducts={products}
-                storeName={storefrontConfig.storeName}
-                logoUrl={storefrontConfig.logoUrl}
                 isWishlisted={activeWishlistIds.includes(selectedProduct.id)}
                 onToggleWishlist={handleToggleWishlist}
                 onAddToCart={handleAddToCart}
-                onRequestSample={() => setQuoteOpen(true)}
+                onBuyNow={handleBuyNow}
                 onSelectProduct={(prod) => {
                   setSelectedProduct(prod);
                   window.scrollTo({ top: 0, behavior: 'smooth' });

@@ -5,7 +5,8 @@ import {
   signInWithPopup,
   updateProfile,
 } from 'firebase/auth';
-import { AlertCircle, Lock, Mail, X } from 'lucide-react';
+import { AlertCircle, Check, Copy, ExternalLink, Lock, Mail, X } from 'lucide-react';
+import firebaseConfig from '../../firebase-applet-config.json';
 import { auth, googleProvider } from '../firebase';
 
 interface AuthModalProps {
@@ -22,18 +23,46 @@ export function AuthModal({ isOpen, onClose, reasonMessage }: AuthModalProps) {
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
+  const [unauthorizedHost, setUnauthorizedHost] = useState('');
+  const [copiedHost, setCopiedHost] = useState(false);
 
   if (!isOpen) return null;
 
+  const currentHost = typeof window !== 'undefined' ? window.location.hostname : '';
+  const firebaseAuthSettingsUrl = `https://console.firebase.google.com/project/${firebaseConfig.projectId}/authentication/settings`;
+
+  const handleCopyHost = async () => {
+    const target = unauthorizedHost || currentHost;
+    if (!target) return;
+    try {
+      await navigator.clipboard.writeText(target);
+      setCopiedHost(true);
+      setTimeout(() => setCopiedHost(false), 1800);
+    } catch {
+      // Ignore clipboard failures
+    }
+  };
+
   const handleGoogleSignIn = async () => {
     setErrorMsg('');
+    setUnauthorizedHost('');
     setLoading(true);
     try {
       await signInWithPopup(auth, googleProvider);
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Unable to sign in with Google.';
-      setErrorMsg(msg);
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/unauthorized-domain') {
+        setUnauthorizedHost(currentHost || 'your-site.netlify.app');
+        setErrorMsg(
+          'This domain is not yet authorized in Firebase Authentication. Add this hostname to Firebase Console → Authentication → Settings → Authorized domains.'
+        );
+      } else if (code === 'auth/popup-blocked') {
+        setErrorMsg('Sign-in popup was blocked by your browser. Please allow popups for this site and try again.');
+      } else {
+        const msg = err instanceof Error ? err.message : 'Unable to sign in with Google.';
+        setErrorMsg(msg);
+      }
     } finally {
       setLoading(false);
     }
@@ -42,6 +71,7 @@ export function AuthModal({ isOpen, onClose, reasonMessage }: AuthModalProps) {
   const handleEmailAuth = async (e: React.FormEvent) => {
     e.preventDefault();
     setErrorMsg('');
+    setUnauthorizedHost('');
     setLoading(true);
     try {
       if (isSignUp) {
@@ -95,9 +125,47 @@ export function AuthModal({ isOpen, onClose, reasonMessage }: AuthModalProps) {
           )}
 
           {errorMsg && (
-            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 flex items-start gap-2">
-              <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
-              <span>{errorMsg}</span>
+            <div className="p-3 rounded-lg bg-red-50 border border-red-200 text-xs text-red-700 space-y-2.5">
+              <div className="flex items-start gap-2">
+                <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                <span>{errorMsg}</span>
+              </div>
+
+              {unauthorizedHost && (
+                <div className="pt-2 border-t border-red-200/80 space-y-2">
+                  <div className="flex items-center justify-between gap-2 bg-white border border-red-200 rounded-md px-2.5 py-1.5">
+                    <span className="font-mono text-[11px] font-semibold text-[#0F172A] truncate">
+                      {unauthorizedHost}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={handleCopyHost}
+                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-[11px] font-medium text-[#0F172A] shrink-0"
+                    >
+                      {copiedHost ? (
+                        <>
+                          <Check className="w-3 h-3 text-emerald-600" />
+                          <span>Copied</span>
+                        </>
+                      ) : (
+                        <>
+                          <Copy className="w-3 h-3" />
+                          <span>Copy</span>
+                        </>
+                      )}
+                    </button>
+                  </div>
+                  <a
+                    href={firebaseAuthSettingsUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 text-[11px] font-semibold text-[#1D4ED8] hover:underline"
+                  >
+                    <span>Open Firebase Authorized Domains</span>
+                    <ExternalLink className="w-3 h-3" />
+                  </a>
+                </div>
+              )}
             </div>
           )}
 

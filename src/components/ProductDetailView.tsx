@@ -4,19 +4,15 @@ import {
   ArrowLeft,
   Award,
   Calculator,
-  FileDown,
   Heart,
   Layers,
   Minus,
-  PackageCheck,
   Plus,
-  Printer,
   ShieldCheck,
   ShoppingBag,
   Star,
   Truck,
   Wrench,
-  X,
   ZoomIn,
   ZoomOut,
 } from 'lucide-react';
@@ -28,19 +24,16 @@ import {
   isStoneProduct,
   resolveStandardizedProductDetails,
 } from '../utils/productMerchandising';
-import { optimizeCloudinaryUrl } from '../utils/cloudinary';
 import { createProductReview, fetchProductReviews } from '../services/firestoreService';
 import { MaterialImage } from './MaterialImage';
 
 interface ProductDetailViewProps {
   product: Product;
   allProducts: Product[];
-  storeName?: string;
-  logoUrl?: string;
   isWishlisted: boolean;
   onToggleWishlist: (productId: string) => void;
   onAddToCart: (product: Product, quantity: number, areaNote?: string) => void;
-  onRequestSample?: (product: Product) => void;
+  onBuyNow: (product: Product, quantity: number, areaNote?: string) => void;
   onSelectProduct: (product: Product) => void;
   onBack: () => void;
   user: User | null;
@@ -51,12 +44,10 @@ interface ProductDetailViewProps {
 export function ProductDetailView({
   product,
   allProducts,
-  storeName = 'Bahrain Build & Stone Hub',
-  logoUrl,
   isWishlisted,
   onToggleWishlist,
   onAddToCart,
-  onRequestSample,
+  onBuyNow,
   onSelectProduct,
   onBack,
   user,
@@ -66,7 +57,6 @@ export function ProductDetailView({
   const [activeImageIdx, setActiveImageIdx] = useState(0);
   const [zoomed, setZoomed] = useState(false);
   const [panPos, setPanPos] = useState({ x: 50, y: 50 });
-  const [specSheetOpen, setSpecSheetOpen] = useState(false);
 
   // Smart Area Calculator state
   const [lengthM, setLengthM] = useState('4.5');
@@ -272,14 +262,6 @@ export function ProductDetailView({
                   Technical &amp; Material Specifications
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={() => setSpecSheetOpen(true)}
-                className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1D4ED8] hover:underline"
-              >
-                <FileDown className="w-3.5 h-3.5" />
-                <span>Print / Save Spec Sheet</span>
-              </button>
             </div>
             <dl className="divide-y divide-slate-100 text-sm">
               <div className="px-5 py-3 grid grid-cols-2 gap-4">
@@ -502,7 +484,7 @@ export function ProductDetailView({
 
             {/* Standard Quantity Selector */}
             <div className="pt-4 border-t border-slate-100 space-y-3">
-              {layoutControls.showCartAndCheckout && product.priceBHD > 0 && (
+              {layoutControls.showCartAndCheckout && (
                 <>
                   <div className="flex items-center justify-between text-xs">
                     <label className="font-semibold text-[#0F172A]">
@@ -539,7 +521,7 @@ export function ProductDetailView({
                       </button>
                     </div>
 
-                    {layoutControls.showPrices && (
+                    {layoutControls.showPrices && product.priceBHD > 0 && (
                       <div className="flex-1 text-right">
                         <p className="text-xs text-slate-500">Line Subtotal (excl. VAT)</p>
                         <p className="font-mono text-base font-semibold text-[#0F172A] tabular-nums">
@@ -551,16 +533,26 @@ export function ProductDetailView({
                 </>
               )}
 
-              <div className="flex items-center gap-3 pt-1">
-                {layoutControls.showCartAndCheckout && product.priceBHD > 0 && (
-                  <button
-                    type="button"
-                    onClick={() => onAddToCart(product, directQty)}
-                    className="flex-1 py-3 px-5 rounded-xl text-sm font-semibold text-white cta-gradient inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
-                  >
-                    <ShoppingBag className="w-4 h-4" />
-                    <span>Add to Cart</span>
-                  </button>
+              <div className="flex flex-wrap items-center gap-2.5 pt-1">
+                {layoutControls.showCartAndCheckout && (
+                  <>
+                    <button
+                      type="button"
+                      onClick={() => onBuyNow(product, directQty)}
+                      className="flex-1 min-w-[130px] py-3 px-5 rounded-xl text-sm font-semibold text-white cta-gradient inline-flex items-center justify-center gap-2 transition-transform active:scale-[0.98]"
+                    >
+                      <ShoppingBag className="w-4 h-4" />
+                      <span>Buy Now</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => onAddToCart(product, directQty)}
+                      className="py-3 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-sm font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5 transition-colors"
+                    >
+                      <Plus className="w-4 h-4 text-[#1D4ED8]" />
+                      <span>Add to Cart</span>
+                    </button>
+                  </>
                 )}
 
                 {layoutControls.showWishlist && (
@@ -578,29 +570,6 @@ export function ProductDetailView({
                   </button>
                 )}
               </div>
-
-              {/* Sample & Spec Sheet Quick Conversion Tools */}
-              <div className={`grid ${layoutControls.showBulkQuote ? 'grid-cols-2' : 'grid-cols-1'} gap-2.5 pt-1`}>
-                <button
-                  type="button"
-                  onClick={() => setSpecSheetOpen(true)}
-                  className="py-2 px-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-xs font-semibold text-[#0F172A] inline-flex items-center justify-center gap-1.5"
-                >
-                  <FileDown className="w-3.5 h-3.5 text-[#1D4ED8]" />
-                  <span>Spec Sheet</span>
-                </button>
-                {layoutControls.showBulkQuote && (
-                  <button
-                    type="button"
-                    onClick={() => onRequestSample?.(product)}
-                    className="py-2 px-3 rounded-xl border border-blue-200 bg-blue-50 hover:bg-blue-100 text-xs font-semibold text-[#1D4ED8] inline-flex items-center justify-center gap-1.5"
-                  >
-                    <PackageCheck className="w-3.5 h-3.5" />
-                    <span>Sample / Bulk Quote</span>
-                  </button>
-                )}
-              </div>
-              <p className="text-[11px] text-slate-500">{std.conversion.sampleOrderOption}</p>
             </div>
           </div>
 
@@ -890,84 +859,6 @@ export function ProductDetailView({
       </section>
       )}
 
-      {/* Printable Architectural Technical Spec Sheet Modal */}
-      {specSheetOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#0F172A]/65 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full p-8 space-y-5 printable-document shadow-2xl max-h-[92vh] overflow-y-auto">
-            <div className="flex items-start justify-between border-b border-slate-200 pb-4">
-              <div className="flex items-center gap-3">
-                {logoUrl && (
-                  <img
-                    src={optimizeCloudinaryUrl(logoUrl, 240)}
-                    alt={storeName}
-                    referrerPolicy="no-referrer"
-                    className="h-10 w-auto max-w-[120px] rounded-lg object-contain shrink-0"
-                  />
-                )}
-                <div>
-                  <h2 className="font-display text-lg font-bold text-[#0F172A]">
-                    {storeName} — Technical Material Data Sheet
-                  </h2>
-                  <p className="text-xs font-mono text-slate-500">
-                    {std.identity.sku?.trim() ? `SKU: ${std.identity.sku} · ` : ''}
-                    {std.identity.category}
-                  </p>
-                </div>
-              </div>
-              <div className="flex items-center gap-2 no-print">
-                <button
-                  type="button"
-                  onClick={() => window.print()}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg text-xs font-semibold text-white cta-gradient"
-                >
-                  <Printer className="w-3.5 h-3.5" />
-                  <span>Print / Save PDF</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSpecSheetOpen(false)}
-                  className="p-2 rounded-lg border border-slate-200 text-slate-600"
-                >
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            <div className="space-y-2">
-              <h3 className="font-display text-base font-bold text-[#0F172A]">{product.name}</h3>
-              {product.description?.trim() && (
-                <p className="text-xs text-[#475569]">{product.description}</p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 text-xs bg-slate-50 border border-slate-200 rounded-xl p-4">
-              <div><span className="text-slate-500">Supplier:</span> <strong>{std.identity.brandOrSupplier}</strong></div>
-              <div>
-                <span className="text-slate-500">Unit Price:</span>{' '}
-                <strong className="font-mono">
-                  {product.priceBHD > 0
-                    ? formatUnitPrice(product.priceBHD, product.unitType)
-                    : 'Price on Request'}
-                </strong>
-              </div>
-              <div><span className="text-slate-500">Dimensions:</span> <strong className="font-mono">{std.specs.dimensions || '—'}</strong></div>
-              <div><span className="text-slate-500">Thickness:</span> <strong className="font-mono">{std.specs.thickness || '—'}</strong></div>
-              <div><span className="text-slate-500">Weight:</span> <strong className="font-mono">{std.specs.weight || '—'}</strong></div>
-              <div><span className="text-slate-500">Origin:</span> <strong>{std.specs.origin || '—'}</strong></div>
-              <div><span className="text-slate-500">Finish:</span> <strong>{std.specs.finish || '—'}</strong></div>
-              <div><span className="text-slate-500">Standard:</span> <strong>{std.specs.gradeOrStandards || '—'}</strong></div>
-              <div className="col-span-2"><span className="text-slate-500">Unit Pricing &amp; Conversion:</span> <strong>{std.pricing.slabVsSqftPricing}</strong></div>
-            </div>
-
-            <div className="space-y-2 text-xs text-slate-700 leading-relaxed">
-              <p><strong>Applications &amp; Suitability:</strong> {std.usage.recommendedApplications} ({std.usage.indoorOutdoorSuitability})</p>
-              <p><strong>Installation &amp; Curing:</strong> {std.usage.mixingCuringOrInstallationNotes}</p>
-              <p><strong>Packaging &amp; Unloading Rules:</strong> {std.packaging.packOrSlabCount} — {std.packaging.unloadingResponsibility}</p>
-              <p><strong>Natural Variation &amp; Returns:</strong> {std.trust.naturalVariationDisclaimer} {std.trust.inspectionAndReturnPolicy}</p>
-            </div>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
