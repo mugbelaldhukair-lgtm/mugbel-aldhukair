@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, User } from 'firebase/auth';
-import { BellRing, Check, FileSpreadsheet, Lock, MapPin, Phone, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
+import { BellRing, Check, FileSpreadsheet, MapPin, Phone, ShoppingBag, SlidersHorizontal, X } from 'lucide-react';
 import { auth } from './firebase';
 import {
   BulkQuote,
@@ -154,12 +154,12 @@ export default function App() {
     const unsubscribe = onAuthStateChanged(auth, async (nextUser) => {
       setUser(nextUser);
       if (nextUser) {
-        const [profile, adminFlag] = await Promise.all([
+        const [profileRes, adminRes] = await Promise.allSettled([
           ensureUserProfile(nextUser),
           checkIsAdminUser(nextUser),
         ]);
-        setUserProfile(profile);
-        setIsAdmin(adminFlag);
+        setUserProfile(profileRes.status === 'fulfilled' ? profileRes.value : null);
+        setIsAdmin(adminRes.status === 'fulfilled' ? adminRes.value : false);
       } else {
         setUserProfile(null);
         setIsAdmin(false);
@@ -415,13 +415,10 @@ export default function App() {
       ? 'grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 lg:gap-6'
       : 'grid grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-6 lg:gap-8';
 
-  const isMaintenanceLocked = layoutControls.maintenanceMode && !isAdmin;
-
   return (
     <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
       {/* Slim Dismissible Trade Promo Strip (non-sticky so mobile header <= 15%) */}
-      {!isMaintenanceLocked &&
-        showPromoStrip &&
+      {showPromoStrip &&
         layoutControls.showPromoBanner &&
         storefrontConfig.promoBannerText &&
         currentView === 'storefront' && (
@@ -488,44 +485,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="flex-1">
-        {isMaintenanceLocked && currentView !== 'admin' ? (
-          <section className="max-w-xl mx-auto px-4 py-20 text-center">
-            <div className="bg-white border border-slate-200 rounded-2xl p-8 space-y-5 shadow-sm">
-              <div className="w-12 h-12 rounded-2xl bg-slate-100 border border-slate-200 flex items-center justify-center mx-auto">
-                <Lock className="w-6 h-6 text-[#1D4ED8]" />
-              </div>
-              <div className="space-y-2">
-                <h1 className="font-display text-2xl font-bold text-[#0F172A]">
-                  {storefrontConfig.storeName}
-                </h1>
-                <p className="text-sm text-[#475569] leading-relaxed">
-                  {layoutControls.maintenanceMessage}
-                </p>
-              </div>
-              <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-                {storefrontConfig.whatsappNumber && (
-                  <a
-                    href={`https://wa.me/${storefrontConfig.whatsappNumber.replace(/[^\d]/g, '')}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="px-4 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold"
-                  >
-                    Contact Commercial Desk
-                  </a>
-                )}
-                {!user && (
-                  <button
-                    type="button"
-                    onClick={() => requireAuth('Sign in to access your account or administrator console.')}
-                    className="px-4 py-2.5 rounded-xl border border-slate-300 text-xs font-semibold text-[#0F172A] hover:bg-slate-50"
-                  >
-                    Sign In
-                  </button>
-                )}
-              </div>
-            </div>
-          </section>
-        ) : (
+        {currentView !== 'admin' && (
           <>
             {currentView === 'storefront' && (
               <>
@@ -786,7 +746,7 @@ export default function App() {
       </main>
 
       {/* Clean Architectural Footer */}
-      {!isMaintenanceLocked && layoutControls.showFooter && (
+      {layoutControls.showFooter && (
         <footer className="bg-[#0F172A] text-slate-300 border-t border-white/10 no-print">
           <div className="max-w-[1440px] mx-auto px-4 lg:px-8 py-10 grid grid-cols-1 md:grid-cols-3 gap-8 text-sm">
             <div className="space-y-2">

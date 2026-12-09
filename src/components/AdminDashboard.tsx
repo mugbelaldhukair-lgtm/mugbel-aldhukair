@@ -1171,61 +1171,7 @@ export function AdminDashboard({
                 >
                   Hide All Payment Options
                 </button>
-                <button
-                  type="button"
-                  onClick={() => patchLayoutControls({ maintenanceMode: !draftLayout.maintenanceMode })}
-                  className={`px-3 py-1.5 rounded-lg border text-xs font-semibold ${
-                    draftLayout.maintenanceMode
-                      ? 'border-red-500 bg-red-600 text-white'
-                      : 'border-red-200 bg-red-50 hover:bg-red-100 text-red-700'
-                  }`}
-                >
-                  {draftLayout.maintenanceMode ? 'Maintenance Lock Active' : 'Enable Maintenance Lock'}
-                </button>
               </div>
-            </div>
-
-            {/* Maintenance Mode Lock Box */}
-            <div
-              className={`p-4 rounded-xl border space-y-3 ${
-                draftLayout.maintenanceMode
-                  ? 'bg-red-50/70 border-red-300'
-                  : 'bg-slate-50 border-slate-200'
-              }`}
-            >
-              <div className="flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[#0F172A] flex items-center gap-2">
-                    <Lock className="w-4 h-4 text-red-600" />
-                    <span>Storefront Maintenance / Private Lock</span>
-                  </p>
-                  <p className="text-xs text-[#475569] mt-0.5">
-                    When enabled, visitors see your maintenance notice while Admin retains full access.
-                  </p>
-                </div>
-                <VisibilitySwitch
-                  enabled={!draftLayout.maintenanceMode}
-                  onToggle={() =>
-                    patchLayoutControls({ maintenanceMode: !draftLayout.maintenanceMode })
-                  }
-                  onLabel="Store Live"
-                  offLabel="Locked (Hidden)"
-                />
-              </div>
-              {draftLayout.maintenanceMode && (
-                <div>
-                  <label className="block text-xs font-medium text-slate-700 mb-1">
-                    Visitor Maintenance Message
-                  </label>
-                  <input
-                    type="text"
-                    maxLength={300}
-                    value={draftLayout.maintenanceMessage}
-                    onChange={(e) => patchLayoutControls({ maintenanceMessage: e.target.value })}
-                    className="w-full px-3 py-2 rounded-lg border border-red-200 bg-white text-xs"
-                  />
-                </div>
-              )}
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">

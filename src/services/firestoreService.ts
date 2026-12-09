@@ -41,7 +41,7 @@ import { buildStandardCategoryDefaults } from '../utils/productMerchandising';
 
 export async function checkIsAdminUser(user: User | null): Promise<boolean> {
   if (!user) return false;
-  if (user.email === BOOTSTRAP_ADMIN_EMAIL && user.emailVerified) {
+  if ((user.email || '').toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase() && user.emailVerified) {
     return true;
   }
   const path = `admins/${user.uid}`;
@@ -61,7 +61,8 @@ export async function ensureUserProfile(user: User): Promise<UserProfile> {
     if (snap.exists()) {
       return snap.data() as UserProfile;
     }
-    const isBootstrapAdmin = user.email === BOOTSTRAP_ADMIN_EMAIL && user.emailVerified;
+    const isBootstrapAdmin =
+      (user.email || '').toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase() && user.emailVerified;
     const newProfile: UserProfile = {
       uid: user.uid,
       name: (user.displayName || user.email?.split('@')[0] || 'Bahrain Customer').slice(0, 120),
@@ -147,7 +148,7 @@ export async function saveStorefrontConfig(config: StorefrontConfig): Promise<vo
       cloudinaryCloudName: (config.cloudinaryCloudName || '').trim().slice(0, 100),
       cloudinaryUploadPreset: (config.cloudinaryUploadPreset || '').trim().slice(0, 100),
       layoutControls: {
-        maintenanceMode: Boolean(lc.maintenanceMode),
+        maintenanceMode: false,
         maintenanceMessage: (lc.maintenanceMessage || '').trim().slice(0, 300),
         showPromoBanner: Boolean(lc.showPromoBanner),
         showNavbarSearch: Boolean(lc.showNavbarSearch),
